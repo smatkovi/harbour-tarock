@@ -56,6 +56,15 @@ Item {
     property int touchIndex: -1
     property bool previewing: false
     readonly property bool touching: touchIndex >= 0
+    // After the finger lifts, the enlarged card stays; tapping it plays (or
+    // lays away) that card, tapping anywhere else closes it.
+    property int previewIndex: -1
+    readonly property bool previewOpen: previewIndex >= 0
+    readonly property int shownIndex: previewing && touchIndex >= 0 ? touchIndex : previewIndex
+
+    function closePreview() {
+        previewIndex = -1
+    }
     // function(reason) — set by the table, shows the "why not?" text.
     property var explain: null
 
@@ -147,7 +156,10 @@ Item {
     }
 
     onWidthChanged: fan.relayout()
-    onCardsChanged: fan.relayout()
+    onCardsChanged: {
+        fan.previewIndex = -1
+        fan.relayout()
+    }
     onCardWidthChanged: fan.relayout()
     Component.onCompleted: fan.relayout()
 
@@ -226,6 +238,7 @@ Item {
             startX = mouse.x
             startY = mouse.y
             fan.previewing = false
+            fan.previewIndex = -1
             fan.touchIndex = fan.indexAt(mouse.x)
         }
         onPositionChanged: {
@@ -247,7 +260,9 @@ Item {
             var looked = fan.previewing
             fan.touchIndex = -1
             fan.previewing = false
-            if (!looked && i >= 0 && i < fan.count)
+            if (looked)
+                fan.previewIndex = i
+            else if (i >= 0 && i < fan.count)
                 fan.tap(fan.cards[i])
         }
         onCanceled: {
@@ -260,15 +275,15 @@ Item {
     // for a card that cannot be played now.
     Item {
         id: preview
-        visible: fan.previewing && fan.touchIndex >= 0 && fan.touchIndex < fan.count
+        visible: fan.shownIndex >= 0 && fan.shownIndex < fan.count
         z: 200
         height: Math.min(fan.previewMaxHeight, fan.width * 0.55 * fan.cardRatio)
         width: height / fan.cardRatio
         y: -height - Style.paddingLarge * 2
         x: {
-            if (!visible || fan.touchIndex >= fan.offsets.length)
+            if (!visible || fan.shownIndex >= fan.offsets.length)
                 return 0
-            var centre = fan.offsets[fan.touchIndex] + fan.cardWidth / 2
+            var centre = fan.offsets[fan.shownIndex] + fan.cardWidth / 2
             return Math.max(0, Math.min(fan.width - width, centre - width / 2))
         }
 
@@ -281,9 +296,40 @@ Item {
 
         Card {
             anchors.fill: parent
-            cardId: preview.visible ? fan.cards[fan.touchIndex].id : -1
+            cardId: preview.visible ? fan.cards[fan.shownIndex].id : -1
             deck: fan.deck
             faceUp: true
+        }
+
+        // Once it stays, it says what a tap does.
+        Rectangle {
+            visible: fan.previewOpen
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.top
+            anchors.bottomMargin: Style.paddingSmall
+            width: hintText.implicitWidth + 2 * Style.paddingMedium
+            height: hintText.implicitHeight + Style.paddingSmall
+            radius: height / 2
+            color: "#ee000000"
+
+            Text {
+                id: hintText
+                anchors.centerIn: parent
+                font.pixelSize: Style.fontSizeExtraSmall
+                color: Style.highlightColor
+                text: fan.discarding ? qsTr("Tap to lay it away") : qsTr("Tap to play")
+            }
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            enabled: fan.previewOpen
+            onClicked: {
+                var i = fan.previewIndex
+                fan.previewIndex = -1
+                if (i >= 0 && i < fan.count)
+                    fan.tap(fan.cards[i])
+            }
         }
     }
 }

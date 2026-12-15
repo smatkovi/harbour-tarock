@@ -1,3 +1,13 @@
+harbour-tarock (0.8.2) unstable; urgency=low
+
+  * Gespielte Karten etwa doppelt so groß: der Stich liegt als Reihe in
+    Spielreihenfolge, mit dem Namen unter jeder Karte.
+  * Die große Karte aus der Hand bleibt nach dem Ziehen stehen; Antippen
+    spielt (oder verlegt) sie, Tippen daneben schließt sie.
+  * Stich-Übersicht: Umschalter „Alle Stiche“ / „Meine Stiche“.
+
+ -- Sebastian Matkovich <sebastian.matkovich@gmail.com>  Tue, 15 Dec 2026 14:00:00 +0100
+
 harbour-tarock (0.8.1) unstable; urgency=low
 
   * Karten anschauen: Finger auf die Hand legen und darüberziehen – die

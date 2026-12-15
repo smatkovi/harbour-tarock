@@ -236,6 +236,17 @@
     </message>
 </context>
 <context>
+    <name>HandFan</name>
+    <message>
+        <source>Tap to lay it away</source>
+        <translation>Antippen zum Verlegen</translation>
+    </message>
+    <message>
+        <source>Tap to play</source>
+        <translation>Antippen zum Ausspielen</translation>
+    </message>
+</context>
+<context>
     <name>HintBubble</name>
     <message>
         <source>best</source>
@@ -2653,10 +2664,6 @@
         <source>%1 takes the trick</source>
         <translation>%1 bekommt den Stich</translation>
     </message>
-    <message>
-        <source>%1 – tap to go on</source>
-        <translation>%1 – antippen zum Weitermachen</translation>
-    </message>
 </context>
 <context>
     <name>TarockTable</name>
@@ -2864,6 +2871,22 @@
     <message>
         <source>Trick %1 · yours</source>
         <translation>Stich %1 · deiner</translation>
+    </message>
+    <message>
+        <source>My tricks: %1</source>
+        <translation>Meine Stiche: %1</translation>
+    </message>
+    <message>
+        <source>All tricks</source>
+        <translation>Alle Stiche</translation>
+    </message>
+    <message>
+        <source>My tricks</source>
+        <translation>Meine Stiche</translation>
+    </message>
+    <message>
+        <source>You have not taken a trick yet.</source>
+        <translation>Du hast noch keinen Stich gemacht.</translation>
     </message>
 </context>
 <context>

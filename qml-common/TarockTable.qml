@@ -804,9 +804,10 @@ Item {
         anchors.topMargin: Style.paddingMedium
         anchors.bottom: table.hasStrawmen ? myStrawmen.top : statusLabel.top
         anchors.bottomMargin: Style.paddingSmall
-        width: parent.width * 0.88
+        width: parent.width - 2 * Style.paddingSmall
         engine: table.engine
         cards: table.engine.trick
+        seats: table.seatList
         players: table.players
         hiddenIds: table.hiddenIds
         deck: table.engine.deck
@@ -960,6 +961,14 @@ Item {
         cardRatio: table.cardRatio
         partnerColor: table.partnerColor
         opponentColor: table.opponentColor
+    }
+
+    // While the enlarged card of the hand stays open, a tap anywhere else on
+    // the table closes it instead of doing something underneath.
+    MouseArea {
+        anchors.fill: parent
+        enabled: handFan.previewOpen
+        onClicked: handFan.closePreview()
     }
 
     HandFan {

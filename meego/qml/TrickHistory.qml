@@ -40,6 +40,9 @@ Item {
     property color winnerColor: "#ffd27f"
 
     property variant tricks: []
+    // Only the tricks the player took himself.
+    property bool onlyMine: false
+    property variant shown: []
 
     visible: false
     z: 960
@@ -52,12 +55,32 @@ Item {
         for (var i = list.length - 1; i >= 0; --i)
             reversed.push(list[i])
         history.tricks = reversed
+        history.refilter()
         history.visible = true
     }
+
+    // Opens straight on the player's own tricks.
+    function openMine() {
+        history.onlyMine = true
+        history.open()
+    }
+
+    function refilter() {
+        var list = []
+        for (var i = 0; i < history.tricks.length; ++i) {
+            if (!history.onlyMine || history.tricks[i].winner === 0)
+                list.push(history.tricks[i])
+        }
+        history.shown = list
+    }
+
+    onOnlyMineChanged: history.refilter()
 
     function close() {
         history.visible = false
         history.tricks = []
+        history.shown = []
+        history.onlyMine = false
     }
 
     function nameOf(seat) {
@@ -107,21 +130,41 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     font.pixelSize: Style.fontSizeSmall
                     color: Style.highlightColor
-                    text: qsTr("Tricks played")
+                    text: history.onlyMine ? qsTr("My tricks: %1").arg(history.shown.length)
+                                           : qsTr("Tricks played")
+                }
+
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: Style.paddingMedium
+
+                    TableButton {
+                        text: qsTr("All tricks")
+                        opacity: history.onlyMine ? 0.6 : 1.0
+                        onClicked: history.onlyMine = false
+                    }
+
+                    TableButton {
+                        text: qsTr("My tricks")
+                        opacity: history.onlyMine ? 1.0 : 0.6
+                        onClicked: history.onlyMine = true
+                    }
                 }
 
                 Text {
                     width: parent.width
-                    visible: history.tricks.length === 0
+                    visible: history.shown.length === 0
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     font.pixelSize: Style.fontSizeExtraSmall
                     color: Style.secondaryColor
-                    text: qsTr("No trick has been finished yet.")
+                    text: history.onlyMine && history.tricks.length > 0
+                          ? qsTr("You have not taken a trick yet.")
+                          : qsTr("No trick has been finished yet.")
                 }
 
                 Repeater {
-                    model: history.tricks
+                    model: history.shown
 
                     Column {
                         id: trickColumn

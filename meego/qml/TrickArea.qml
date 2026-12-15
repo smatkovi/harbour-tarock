@@ -18,10 +18,10 @@
 
     SPDX-License-Identifier: GPL-3.0-or-later
 
-    The middle of the table: every card of the running trick lies towards the
-    seat that played it, so four (at a five-seat table: four of five) cards
-    never cover each other. slot() and slotRotation() are public because the
-    table flies its cards to exactly these points.
+    The middle of the table: the cards of the running trick in a row, in the
+    order they were played, each as large as a quarter of the width allows,
+    with the name of the player under it. slot() and slotRotation() are public
+    because the table flies its cards to exactly these points.
 
     While a card is in the air the table hides it here (hiddenIds) and the
     flying copy draws it; once the trick is decided the winning card is framed
@@ -36,6 +36,8 @@ Item {
     property variant engine: null
     // tarockEngine.trick: one card map per seat that has played, with `seat`.
     property variant cards: []
+    // tarockEngine.seats, for the names under the cards.
+    property variant seats: []
     property int players: 4
     // The seat that took the trick, set by the table between the last card and
     // the trick flight; -1 while the trick is still open.
@@ -44,64 +46,52 @@ Item {
     property string deck: "modern"
     property real cardRatio: 1.78
     property color feltColor: "#08492a"
+    property color winnerColor: "#ffd27f"
 
-    // As large as the places allow without two cards covering each other:
-    // the side places sit 0.28 of the width out, so a card may be a bit less
-    // than 0.28 wide; at five the upper two sit closer and the cards shrink.
-    property real cardHeight: players === 5
-        ? Math.min(height * 0.36, width * 0.2 * cardRatio)
-        : Math.min(height * 0.42, width * 0.26 * cardRatio)
+    // At five the dealer sits out, so a trick never has more than four cards.
+    property int places: players >= 5 ? 4 : Math.max(2, players)
+    property real gap: Style.paddingSmall
+    property real labelHeight: Style.fontSizeTiny * 1.5
+    property real cardHeight: Math.max(0, Math.min(
+        (width - (places - 1) * gap) / places * cardRatio,
+        height - labelHeight - Style.paddingSmall))
     property real cardWidth: cardHeight / cardRatio
 
-    // Seat 0 lies at the bottom, the rest clockwise. The fifth seat squeezes
-    // the two upper places apart; the seat that sits out plays no card.
+    // The place of a seat's card: its position in the playing order, or the
+    // next free one for the card that is just being played.
+    function placeOf(seat) {
+        for (var i = 0; i < cards.length; ++i) {
+            if (cards[i].seat === seat)
+                return i
+        }
+        return Math.min(cards.length, places - 1)
+    }
+
     function slot(seat) {
-        var cx = width / 2
-        var cy = height / 2
-        var dx = width * 0.28
-        var dy = height * 0.26
-        if (players === 2) {
-            // Zu zweit: unten und gegenüber (strohmandeln.md §2.1).
-            return seat === 0 ? Qt.point(cx, cy + dy) : Qt.point(cx, cy - dy)
-        }
-        if (players === 3) {
-            // Zu dritt: unten, links, rechts (tapptarock.md §2.1).
-            if (seat === 0)
-                return Qt.point(cx, cy + dy)
-            if (seat === 1)
-                return Qt.point(cx - dx, cy - dy * 0.3)
-            return Qt.point(cx + dx, cy - dy * 0.3)
-        }
-        if (players === 5) {
-            if (seat === 0)
-                return Qt.point(cx, cy + dy)
-            if (seat === 1)
-                return Qt.point(cx - dx, cy + dy * 0.2)
-            if (seat === 2)
-                return Qt.point(cx - dx * 0.55, cy - dy)
-            if (seat === 3)
-                return Qt.point(cx + dx * 0.55, cy - dy)
-            return Qt.point(cx + dx, cy + dy * 0.2)
-        }
-        if (seat === 0)
-            return Qt.point(cx, cy + dy)
-        if (seat === 1)
-            return Qt.point(cx - dx, cy)
-        if (seat === 2)
-            return Qt.point(cx, cy - dy)
-        return Qt.point(cx + dx, cy)
+        var used = places * cardWidth + (places - 1) * gap
+        var left = (width - used) / 2
+        var i = placeOf(seat)
+        return Qt.point(left + i * (cardWidth + gap) + cardWidth / 2,
+                        (height - labelHeight) / 2)
     }
 
     function slotRotation(seat) {
-        return [-3, 8, -6, 5, 2][seat % 5]
+        return 0
     }
 
-    // The oval the trick is played on.
+    function nameOf(seat) {
+        if (seat >= 0 && seat < seats.length && seats[seat].name)
+            return seats[seat].name
+        return ""
+    }
+
+    // The felt the trick is played on.
     Rectangle {
-        anchors.centerIn: parent
-        width: Math.min(parent.width, parent.height)
-        height: width
-        radius: width / 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: (parent.height - parent.labelHeight - height) / 2
+        width: area.places * area.cardWidth + (area.places - 1) * area.gap + 2 * area.gap
+        height: area.cardHeight + 2 * area.gap
+        radius: Style.paddingSmall
         color: "transparent"
         border.color: area.feltColor
         border.width: Math.max(1, Style.paddingSmall / 2)
@@ -112,22 +102,22 @@ Item {
 
         Item {
             property variant place: area.slot(modelData.seat === undefined ? 0 : modelData.seat)
+            property bool won: area.winnerSeat >= 0 && area.winnerSeat === modelData.seat
             width: area.cardWidth
             height: area.cardHeight
             x: place.x - width / 2
             y: place.y - height / 2
-            rotation: area.slotRotation(modelData.seat === undefined ? 0 : modelData.seat)
             z: index
             opacity: area.hiddenIds[modelData.id] ? 0 : 1
 
             Rectangle {
                 anchors.fill: parent
                 anchors.margins: -Style.paddingSmall / 2
-                visible: area.winnerSeat >= 0 && area.winnerSeat === modelData.seat
+                visible: parent.won
                 radius: Style.paddingSmall
                 color: "#33ffffff"
                 border.width: 2
-                border.color: Style.highlightColor
+                border.color: area.winnerColor
             }
 
             Card {
@@ -135,6 +125,19 @@ Item {
                 cardId: modelData.id
                 deck: area.deck
                 faceUp: true
+            }
+
+            Text {
+                anchors.top: parent.bottom
+                anchors.topMargin: Style.paddingSmall / 2
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: parent.width + area.gap
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                font.pixelSize: Style.fontSizeTiny
+                font.bold: parent.won
+                color: parent.won ? area.winnerColor : Style.secondaryColor
+                text: area.nameOf(modelData.seat === undefined ? -1 : modelData.seat)
             }
         }
     }
