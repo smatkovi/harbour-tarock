@@ -41,7 +41,7 @@ Item {
     property var learn: null
     property var engine: null
 
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // The three hues Style does not carry, as in TarockTable: the recommended
     // move, the move that costs something, and the shade behind a dialog.
     property color warnColor: "#ffc266"
@@ -155,7 +155,9 @@ Item {
         id: sheet
         anchors.centerIn: parent
         width: parent.width - 2 * Style.paddingMedium
-        height: Math.min(flow.height + 2 * Style.paddingMedium, parent.height - 2 * Style.paddingMedium)
+        // From the content, not from the Flickable: that one fills the sheet,
+        // so asking it for the height is a loop that collapses the sheet.
+        height: Math.min(content.height + 2 * Style.paddingMedium, parent.height - 2 * Style.paddingMedium)
         radius: Style.paddingSmall
         color: dialog.panelColor
         border.color: dialog.severityColor()

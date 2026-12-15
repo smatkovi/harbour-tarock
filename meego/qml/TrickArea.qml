@@ -45,8 +45,12 @@ Item {
     property real cardRatio: 1.78
     property color feltColor: "#08492a"
 
-    property real cardHeight: Math.min(Style.itemSizeLarge * 1.1, height * 0.42,
-                                                width * 0.3 * cardRatio)
+    // As large as the places allow without two cards covering each other:
+    // the side places sit 0.28 of the width out, so a card may be a bit less
+    // than 0.28 wide; at five the upper two sit closer and the cards shrink.
+    property real cardHeight: players === 5
+        ? Math.min(height * 0.36, width * 0.2 * cardRatio)
+        : Math.min(height * 0.42, width * 0.26 * cardRatio)
     property real cardWidth: cardHeight / cardRatio
 
     // Seat 0 lies at the bottom, the rest clockwise. The fifth seat squeezes

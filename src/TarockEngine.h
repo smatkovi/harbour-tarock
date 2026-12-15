@@ -122,6 +122,9 @@ class TarockEngine : public QObject
     // wird. Beides voreingestellt an.
     Q_PROPERTY(bool waitAfterTrick READ waitAfterTrick WRITE setWaitAfterTrick NOTIFY settingsChanged)
     Q_PROPERTY(bool waitAfterReveal READ waitAfterReveal WRITE setWaitAfterReveal NOTIFY settingsChanged)
+    // Messages on the table (a refused move, a passed lesson step) stay until
+    // they are tapped instead of fading after a few seconds. On by default.
+    Q_PROPERTY(bool waitAfterNotice READ waitAfterNotice WRITE setWaitAfterNotice NOTIFY settingsChanged)
 
 public:
     enum VisualPhase { Idle = 0, CardFlight = 1, TrickPause = 2, TrickFlight = 3, Reveal = 4 };
@@ -163,6 +166,10 @@ public:
     Q_INVOKABLE QString contractLabel(int contractId) const;
     Q_INVOKABLE QString bonusLabel(int bonusId) const;
     Q_INVOKABLE QVariantList lastTrick() const;
+    // Every finished trick of the running hand, oldest first, for the trick
+    // review: { number, leader, winner, cards: [{ id, seat, ... }] }. Stays
+    // readable after the hand until the next one is dealt.
+    Q_INVOKABLE QVariantList playedTricks() const;
     Q_INVOKABLE QStringList profileKeys() const;
     // Die Sitzzahlen, die dieses Regelprofil kennt: Königrufen vier und fünf,
     // das ungarische Blatt vier, Tapp-Tarock drei.
@@ -238,6 +245,8 @@ public:
     void setWaitAfterTrick(bool value);
     bool waitAfterReveal() const { return m_waitAfterReveal; }
     void setWaitAfterReveal(bool value);
+    bool waitAfterNotice() const { return m_waitAfterNotice; }
+    void setWaitAfterNotice(bool value);
 
     LearnEngine* learn() const { return m_learn; }
 
@@ -335,6 +344,17 @@ private:
     int m_animationSpeed = 100;
     bool m_waitAfterTrick = true;
     bool m_waitAfterReveal = true;
+    bool m_waitAfterNotice = true;
+    // Guest: a view that arrived while the table was still showing the
+    // previous trick or the talon. It is applied once the table is idle, so
+    // the finished trick does not vanish under the player's eyes.
+    bool m_hasPendingView = false;
+    QString m_pendingView;
+    QVariantList m_pendingSchrift;
+    QVariantList m_pendingGeld;
+    // Guest: the first view of a match only sets the table up; only the
+    // views after it are compared with the one before.
+    bool m_guestHasView = false;
     int m_handsPerMatch = 4;         // one Radl at a table of four
     // Voreinstellung ist das historische Blatt; fehlt es auf dem Gerät,
     // zeichnet Card.qml die Karten wie bisher selbst.

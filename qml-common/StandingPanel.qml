@@ -39,7 +39,7 @@ Item {
     property var learn: null
     property var engine: null
 
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     property color shadeColor: "#99000000"
     property var report: ({})
 

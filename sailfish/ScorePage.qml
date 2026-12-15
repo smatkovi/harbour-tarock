@@ -58,6 +58,7 @@ Page {
                 maxHeight: page.height
                 engine: page.engine
                 seats: page.engine.seats
+                onShowTricks: trickHistory.open()
             }
 
             Button {
@@ -73,5 +74,14 @@ Page {
                 }
             }
         }
+    }
+
+    // "Stiche ansehen" on the sheet: every trick of the hand that just ended.
+    TrickHistory {
+        id: trickHistory
+        anchors.fill: parent
+        engine: page.engine
+        seats: page.engine.seats
+        deck: page.engine.deck
     }
 }

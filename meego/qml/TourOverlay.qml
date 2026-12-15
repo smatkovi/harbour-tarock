@@ -41,7 +41,7 @@ Item {
     property variant steps: []
     // function(name) -> Item, set by the table.
     signal resolve(variant a1)
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     property color dimColor: "#c0000000"
     property real maxHeight: Style.itemSizeLarge * 3
 

@@ -40,7 +40,7 @@ Item {
     property variant options: []
     property string deck: "modern"
     property real cardRatio: 1.78
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // function(option) — set by the table, shows why an option is barred.
     signal explain(variant a1)
     implicitHeight: column.height

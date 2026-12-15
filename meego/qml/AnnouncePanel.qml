@@ -43,12 +43,29 @@ Item {
     // What this seat has announced so far (seats[0].announcements).
     property variant announcements: []
     property real maxHeight: Style.itemSizeLarge * 3
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // function(option) — set by the table, shows why an option is barred.
     signal explain(variant a1)
     property variant groups: []
 
     implicitHeight: Math.min(column.height, maxHeight)
+
+    // The engine's group keys are ids, not words: the heading is looked up
+    // here, and a key without a heading shows none rather than the raw id.
+    function groupTitle(name) {
+        switch (name) {
+        case "bid": return qsTr("Games")
+        case "call": return qsTr("Call")
+        case "talon": return qsTr("Talon")
+        case "discard": return qsTr("Lay away")
+        case "announce": return qsTr("Announcements")
+        case "holding": return qsTr("In the hand")
+        case "course": return qsTr("Course of play")
+        case "target": return qsTr("Targets")
+        case "kontra": return qsTr("Kontra")
+        }
+        return ""
+    }
 
     function regroup() {
         var result = []
@@ -152,11 +169,11 @@ Item {
                     spacing: 0
 
                     Text {
-                        visible: modelData.name !== ""
+                        visible: panel.groupTitle(modelData.name) !== ""
                         x: Style.paddingMedium
                         font.pixelSize: Style.fontSizeTiny
                         color: Style.secondaryColor
-                        text: modelData.name
+                        text: panel.groupTitle(modelData.name)
                     }
 
                     Flow {

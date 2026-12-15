@@ -37,7 +37,7 @@ Item {
     property variant engine: null
     property variant seats: []
     property real maxHeight: Style.itemSizeLarge * 6
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // function() — the table clears any card still in the air before the
     // engine deals again.
     signal beforeContinue()
@@ -86,6 +86,9 @@ Item {
         var ledger = engine === null ? null : engine.ledger
         return ledger && ledger[name] ? ledger[name] : []
     }
+
+    // The table opens its trick review on this.
+    signal showTricks()
 
     function continueMatch() {
         if (beforeContinue)
@@ -250,6 +253,12 @@ Item {
                                   .arg(sheet.signed(modelData.geld === undefined ? 0 : modelData.geld))
                         }
                     }
+                }
+
+                TableButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Show the tricks")
+                    onClicked: sheet.showTricks()
                 }
 
                 TableButton {

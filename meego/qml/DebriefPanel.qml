@@ -38,7 +38,7 @@ Item {
     property variant learn: null
     property variant engine: null
 
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     property color shadeColor: "#99000000"
     property variant report: ({})
     property variant mistakes: []

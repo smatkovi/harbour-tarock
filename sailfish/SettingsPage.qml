@@ -259,6 +259,14 @@ Page {
                 onCheckedChanged: page.engine.waitAfterReveal = checked
             }
 
+            TextSwitch {
+                width: parent.width
+                text: qsTr("Messages wait for a tap")
+                description: qsTr("Notes on the table stay until you tap them")
+                checked: page.engine.waitAfterNotice
+                onCheckedChanged: page.engine.waitAfterNotice = checked
+            }
+
             // animationSpeed is the per cent of the normal flight duration, so
             // the small numbers are the quick cards.
             Slider {
@@ -287,6 +295,7 @@ Page {
                     page.engine.animationSpeed = 100
                     page.engine.waitAfterTrick = true
                     page.engine.waitAfterReveal = true
+                    page.engine.waitAfterNotice = true
                 }
             }
         }

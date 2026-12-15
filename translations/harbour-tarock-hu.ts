@@ -1,14 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<!--
-    Hungarian interface of harbour-tarock. The source strings are English, the
-    rule terms stay in their original language (Königrufen, Tarokk, Pagat,
-    ultimó, bedobás …) in every translation.
-
-    Refresh the message list with:
-        lupdate -recursive src qml-common sailfish android/qml \
-                -ts translations/harbour-tarock-hu.ts
--->
 <TS version="2.1" language="hu_HU" sourcelanguage="en">
 <context>
     <name>AboutPage</name>
@@ -65,6 +56,81 @@
     </message>
     <message>
         <source>You announced: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lay away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Announcements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Course of play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Targets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kontra</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BidBar</name>
+    <message>
+        <source>Games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Talon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lay away</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Announcements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Course of play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Targets</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kontra</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -183,6 +249,88 @@
     </message>
     <message>
         <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LanSession</name>
+    <message>
+        <source>No answer from that address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a Bluetooth address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LanTable</name>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gastgeber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warte auf Mitspieler …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Die Partie läuft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verbinde mit %1 …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verbinde über Bluetooth …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verbunden, warte auf einen Platz …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ein Mitspieler ist weg, der Computer übernimmt seinen Platz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Die Verbindung zum Gastgeber ist weg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gast %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 sitzt auf Platz %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Platz %1 am Tisch, warte auf den Anfang …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Der Tisch ist voll oder die Partie läuft schon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Das andere Gerät hat eine andere Fassung der App</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Der Gastgeber hat den Tisch geschlossen</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -580,14 +728,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The tutorial takes the eight modules and the three practice hands in order and remembers where you are: %1 of %2 done.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tutorial</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Reference</source>
         <translation type="unfinished"></translation>
     </message>
@@ -742,10 +882,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Schritt %1: eine Falle nennt weder „action“ noch „card“.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Schritt %1: eine Falle nennt weder „reason“ noch „text“.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -771,6 +907,14 @@
     </message>
     <message>
         <source>Diese Aktion lässt die Regel hier nicht zu.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Schritt %1: „auto“ nennt den Sitz %2, den es nicht gibt.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Schritt %1: unbekannte Karte „%2“ in „auto“.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -863,14 +1007,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The tutorial shows the table in a short tour and then teaches the game module by module.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tutorial</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Not now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -884,6 +1020,145 @@
     </message>
     <message>
         <source>It teaches the whole game in one go — the goal, how a hand runs and the rules — then shows you the table and takes the rules module by module.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zurück zum Tisch der anderen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mit anderen Geräten</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NetPage</name>
+    <message>
+        <source>Erneut suchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mit anderen Geräten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ein Tisch über WLAN oder Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auf jedem Gerät muss dieses Tarock laufen. Über WLAN müssen alle im selben Netz sein; ohne Netz geht es über Bluetooth, dafür die Geräte einmal in den Systemeinstellungen koppeln. Plätze, die frei bleiben, spielt der Computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Platz %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> (du)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partie starten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tisch verlassen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tisch eröffnen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Regeln</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spieler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Eröffnen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dieses Gerät im Netz: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dieses Gerät hängt in keinem Netz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth ist ausgeschaltet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Im WLAN beitreten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suche läuft …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Noch kein offener Tisch gefunden. Erst am anderen Gerät eröffnen, dann hier von oben nachziehen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Plätze · %2 frei · %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Über Bluetooth beitreten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keine gekoppelten Geräte. Die Geräte einmal in den Systemeinstellungen koppeln, dann hier von oben nachziehen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth ist ausgeschaltet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adresse eingeben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adresse des eröffnenden Geräts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>z. B. 192.168.1.23</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auf jedem Gerät muss dieses Tarock laufen, und alle müssen im selben WLAN sein. Plätze, die frei bleiben, spielt der Computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Beitreten</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 Plätze, %2 frei</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adresse, z. B. 192.168.1.23</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dieser Adresse beitreten</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1445,6 +1720,52 @@
         <source>Ein stiller Valat wird auch ohne Ansage gewertet; angesagt zählt er doppelt, misslungen kostet er aber genauso viel.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Unterer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Oberer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>einfaches Spiel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>aufgenommenes Spiel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grammel-Punkt</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RfcommServer</name>
+    <message>
+        <source>This device has no Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bluetooth is switched off</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RfcommSocket</name>
+    <message>
+        <source>This device has no Bluetooth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a Bluetooth address</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RulesPage</name>
@@ -1498,6 +1819,10 @@
     </message>
     <message>
         <source>Chapters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For these rules the app does not carry the chapters yet -- they are in the specification in the source tree. The glossary below applies all the same.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1564,6 +1889,14 @@
     </message>
     <message>
         <source>Next hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 drawn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the tricks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1645,14 +1978,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Four</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Five</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Opponents</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1678,14 +2003,6 @@
     </message>
     <message>
         <source>Card deck</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Classic Vienna 1904</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1770,6 +2087,18 @@
     </message>
     <message>
         <source>Rules and glossary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These rules are played by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages wait for a tap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes on the table stay until you tap them</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2260,6 +2589,58 @@
         <source>pagát-fogás</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Tapp-Tarock zu dritt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strohmandeln zu zweit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You take the trick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 takes the trick</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Klassisch Wien 1904–12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gezeichnet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weiter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unterer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Oberer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Einfaches Spiel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Aufgenommen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grammel-Punkt</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TarockTable</name>
@@ -2333,6 +2714,10 @@
     </message>
     <message>
         <source>Review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tricks</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2443,6 +2828,29 @@
     </message>
 </context>
 <context>
+    <name>TrickHistory</name>
+    <message>
+        <source>Tricks played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No trick has been finished yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trick %1 · yours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Trick %1 · taken by %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TutorialPage</name>
     <message>
         <source>First steps at the table</source>
@@ -2462,14 +2870,6 @@
     </message>
     <message>
         <source>Start over</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Tutorial</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The way into the game: first the table, then the rules module by module, then three hands played through step by step. Every unit can be repeated, and none of them has to be taken in this order.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -135,6 +135,17 @@ int main(int argc, char** argv)
     QObject::connect(&host, &TarockEngine::revealRequested,
                      &host, [&host](const QString&) { host.completeReveal(); },
                      Qt::QueuedConnection);
+    // The trick flight to the winner, and on the guest the trick and the
+    // talon it now holds on its own (0.8.0), end at once as well.
+    QObject::connect(&host, &TarockEngine::trickAnimationRequested,
+                     &host, [&host](int) { host.completeTrickAnimation(); },
+                     Qt::QueuedConnection);
+    QObject::connect(&guest, &TarockEngine::trickAnimationRequested,
+                     &guest, [&guest](int) { guest.completeTrickAnimation(); },
+                     Qt::QueuedConnection);
+    QObject::connect(&guest, &TarockEngine::revealRequested,
+                     &guest, [&guest](const QString&) { guest.completeReveal(); },
+                     Qt::QueuedConnection);
     LanTable* hostTable = qobject_cast<LanTable*>(host.tableObject());
     LanTable* guestTable = qobject_cast<LanTable*>(guest.tableObject());
     check(hostTable && guestTable, "beide Engines haben einen Tisch");

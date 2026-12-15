@@ -43,7 +43,7 @@ Item {
     property variant engine: null
 
     property real maxHeight: Style.itemSizeLarge * 2.2
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
 
     // function(anchor) / function(term) — set by the table, which forwards
     // both into the rule reference. Function properties rather than signals:
@@ -76,7 +76,8 @@ Item {
         var count = panel.value("stepCount", 0)
         var index = panel.value("stepIndex", 0)
         if (count > 0)
-            return qsTr("%1 of %2 · %3").arg(index + 1).arg(count).arg(title)
+            // stepIndex already counts from 1 (RulesIndex::stepIndex).
+            return qsTr("%1 of %2 · %3").arg(Math.max(1, index)).arg(count).arg(title)
         return title
     }
 

@@ -41,7 +41,7 @@ Item {
     property int target: 0
     property string deck: "modern"
     property real cardRatio: 1.78
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // function(reason) — set by the table, shows why a card may not go down.
     property var explain: null
 

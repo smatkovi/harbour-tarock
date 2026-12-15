@@ -64,6 +64,13 @@ Item {
     readonly property string artwork: (typeof tarockEngine === "undefined")
                                        ? "" : tarockEngine.deckPath(root.showsBack ? -1 : root.cardId)
 
+    // A scan from the chosen deck replaces the drawn card completely:
+    // nothing is painted over it, not even while the image is loading.
+    // Only when there is no scan (deck "modern", missing file, broken
+    // image) does the drawn card below appear.
+    readonly property bool hasArtwork: root.artwork !== "" && artworkImage.status !== Image.Error
+    readonly property bool hasBackArtwork: root.artwork !== "" && backArtwork.status !== Image.Error
+
     width: Theme.itemSizeSmall
     height: width * 1.6
 
@@ -137,9 +144,11 @@ Item {
         // Corner index, repeated upside down in the opposite corner the way a
         // real card carries it.
         Repeater {
-            visible: !artworkImage.visible
             model: 2
             Column {
+                // Delegates are parented to the face, not the Repeater, so
+                // they carry the visibility themselves.
+                visible: !root.hasArtwork
                 x: index === 0 ? face.border.width + root.width * 0.06
                                : face.width - width - face.border.width - root.width * 0.06
                 y: index === 0 ? face.border.width + root.height * 0.04
@@ -166,7 +175,7 @@ Item {
         // The middle of the card: the big suit symbol, or the numeral again on
         // a tarock, where the number is what the player reads.
         Text {
-            visible: !artworkImage.visible
+            visible: !root.hasArtwork
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -root.height * 0.04
             width: parent.width * 0.8
@@ -194,7 +203,7 @@ Item {
             // gezeichneten Karte und hat neben einem Kartenbild nichts zu
             // suchen. Zwei getrennte visible-Zeilen wären ein Fehler, den QML
             // nicht verzeiht -- dann lädt das ganze Bauteil nicht.
-            visible: !artworkImage.visible && root.label !== ""
+            visible: !root.hasArtwork && root.label !== ""
                      && root.height > Theme.itemSizeSmall
             color: "#6b6455"
             font.pixelSize: Math.max(8, root.width * 0.14)
@@ -224,7 +233,7 @@ Item {
         border.color: "#f4efe2"
 
         Rectangle {
-            visible: !backArtwork.visible
+            visible: !root.hasBackArtwork
             anchors.fill: parent
             anchors.margins: root.width * 0.1
             radius: parent.radius * 0.6
@@ -234,7 +243,7 @@ Item {
         }
 
         Text {
-            visible: !backArtwork.visible
+            visible: !root.hasBackArtwork
             anchors.centerIn: parent
             text: "✹"
             color: "#f0d7a8"

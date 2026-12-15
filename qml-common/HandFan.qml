@@ -99,12 +99,20 @@ Item {
         offsets = result
     }
 
+    // The reason as the table shows it: the worded map of the learning layer,
+    // not the bare key (E_FOLLOW_TAROCK), which is only an id.
+    function reasonFor(card) {
+        if (engine !== null && engine.learn && engine.learn.whyCard)
+            return engine.learn.whyCard(card.id)
+        return card.dimReason
+    }
+
     function tap(card) {
         if (!interactive || engine === null)
             return
         if (card.legal === false) {
             if (explain)
-                explain(card.dimReason)
+                explain(fan.reasonFor(card))
             return
         }
         if (discarding)
@@ -129,7 +137,7 @@ Item {
             x: index < fan.offsets.length ? fan.offsets[index] : 0
             y: fan.height - height - (cardMouse.pressed || chosen ? Style.paddingLarge : 0)
             z: cardMouse.pressed ? 100 : index
-            opacity: modelData.legal === false ? 0.35 : 1.0
+            opacity: modelData.dim === true ? 0.35 : 1.0
 
             Behavior on y {
                 NumberAnimation { duration: 120; easing.type: Easing.OutCubic }

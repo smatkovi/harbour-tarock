@@ -37,7 +37,7 @@ Item {
     property var learn: null
     property var engine: null
 
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // The three hues Style does not carry, as in TarockTable: the recommended
     // move, the move that costs something, and the shade behind a dialog.
     property color goodColor: "#7fd67f"

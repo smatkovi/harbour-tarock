@@ -37,6 +37,7 @@ SubPage {
         maxHeight: page.height
         engine: page.engine
         seats: page.engine.seats
+        onShowTricks: trickHistory.open()
     }
 
     Button {
@@ -50,5 +51,14 @@ SubPage {
                 page.engine.nextHand()
             page.pageStack.pop()
         }
+    }
+
+    // "Stiche ansehen" on the sheet: every trick of the hand that just ended.
+    TrickHistory {
+        id: trickHistory
+        anchors.fill: parent
+        engine: page.engine
+        seats: page.engine.seats
+        deck: page.engine.deck
     }
 }

@@ -1,3 +1,35 @@
+harbour-tarock (0.8.0) unstable; urgency=low
+
+  * Die gescannten Karten stehen für sich: die gezeichneten Eckzeichen
+    (Zahl und Farbsymbol) lagen bisher über dem Scan, weil ein
+    Repeater seine Sichtbarkeit nicht an die Kopien weitergibt.
+  * Die Hand bleibt voll lesbar: abgedunkelt wird nur noch, solange du
+    selbst eine Karte wählen musst, und nur mit „Unerlaubte Karten
+    abdunkeln“ – beim Lizitieren und während die anderen spielen war
+    bisher die ganze Hand blass.
+  * Größere Stichkarten in der Tischmitte; die fliegende Karte landet in
+    derselben Größe.
+  * „Stiche“ unten am Tisch und „Stiche ansehen“ in der Abrechnung zeigen
+    alle Stiche der Hand: wer welche Karte gespielt hat und wer gestochen
+    hat, der neueste zuerst.
+  * Neue Einstellung „Meldungen warten auf Antippen“ (an): Hinweise am
+    Tisch verschwinden nicht mehr nach ein paar Sekunden. Stich und Talon
+    warteten schon; jetzt auch beim Spiel mit anderen Geräten als Gast,
+    wo der fertige Stich bisher sofort verschwand und der Talon nie
+    gezeigt wurde.
+  * Nichts liegt mehr übereinander: „Nächster Stich“ sitzt unter dem
+    Stich statt auf der eigenen Karte, die Lizitier- und Ansageleiste
+    bricht um und bleibt zwischen den Plätzen (statt seitlich zu scrollen
+    und „gut“ zu verstecken oder über die Gegner zu wachsen), die Knöpfe
+    unten teilen sich die Breite, Einblendungen sind deckend.
+  * Der „Warum?“-Dialog war leer (seine Höhe hing an sich selbst); eine
+    unerlaubte Karte zeigt jetzt die Begründung statt „E_FOLLOW_TAROCK“.
+  * Alles auf Deutsch: Phasen, Statuszeilen, Kartennamen, Überschriften
+    der Leisten und Netzwerkmeldungen waren noch englisch; „8 von 7“ in
+    der Lernleiste zählte doppelt.
+
+ -- Sebastian Matkovich <sebastian.matkovich@gmail.com>  Tue, 15 Dec 2026 13:30:00 +0100
+
 harbour-tarock (0.7.1) unstable; urgency=low
 
   * Der Tisch mit anderen Geräten fing nicht an, wenn man vorher allein

@@ -272,6 +272,18 @@ SubPage {
         font.pixelSize: AppTheme.fontSizeExtraSmall
     }
 
+    TextSwitch {
+        x: AppTheme.horizontalPageMargin
+        text: qsTr("Messages wait for a tap")
+        checked: page.engine.waitAfterNotice
+        onCheckedChanged: page.engine.waitAfterNotice = checked
+    }
+    TextBlock {
+        text: qsTr("Notes on the table stay until you tap them")
+        color: AppTheme.secondaryColor
+        font.pixelSize: AppTheme.fontSizeExtraSmall
+    }
+
     // animationSpeed is the per cent of the normal flight duration, so the
     // small numbers are the quick cards.
     TextBlock {
@@ -305,6 +317,7 @@ SubPage {
             page.engine.animationSpeed = 100
             page.engine.waitAfterTrick = true
             page.engine.waitAfterReveal = true
+            page.engine.waitAfterNotice = true
         }
     }
 }

@@ -52,7 +52,7 @@ Item {
     // The few colours Style does not carry: the felt and the two party hues.
     property color tableColor: "#0b5d36"
     property color feltEdgeColor: "#08492a"
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     property color partnerColor: "#7fd67f"
     property color opponentColor: "#ff8a80"
 
@@ -70,6 +70,20 @@ Item {
     property variant strawmen: engine.strawmen
     property variant strawmenTaken: engine.strawmenTaken
     property bool hasStrawmen: strawmen && strawmen.length > 0
+    // The lowest edge of what sits at the top of the table: the opponents,
+    // or their strawmen.
+    property real opponentsBottom: hasStrawmen
+        ? opponentStrawmen.y + opponentStrawmen.height
+        : Math.max(topSeat.visible ? topSeat.y + topSeat.height : 0,
+                   leftSeat.visible ? leftSeat.y + leftSeat.height : 0,
+                   rightSeat.visible ? rightSeat.y + rightSeat.height : 0,
+                   topLeftSeat.visible ? topLeftSeat.y + topLeftSeat.height : 0,
+                   topRightSeat.visible ? topRightSeat.y + topRightSeat.height : 0)
+    // The room the action band has between them and the own seat, after the
+    // status line; a panel that needs more scrolls instead of lying over the
+    // opponents.
+    property real bandRoom: Math.max(Style.itemSizeSmall,
+        mySeat.y - opponentsBottom - statusLabel.height - 4 * Style.paddingSmall)
     function strawmenOf(seat) {
         return table.hasStrawmen && seat < table.strawmen.length ? table.strawmen[seat] : []
     }
@@ -247,7 +261,10 @@ Item {
             "toY": toPoint.y,
             "startDelay": delay,
             "flightDuration": table.flightMs,
-            "toRotation": rotation
+            "toRotation": rotation,
+            // The card lands in the trick at the trick's size.
+            "width": trickArea.cardWidth,
+            "height": trickArea.cardHeight
         })
         if (!object)
             return null
@@ -399,7 +416,15 @@ Item {
         noticeBox.detail = table.reasonLong(reason)
         noticeBox.expanded = false
         noticeBox.visible = true
-        noticeTimer.restart()
+        table.restartNoticeTimer()
+    }
+
+    // With waitAfterNotice the box stays until it is tapped.
+    function restartNoticeTimer() {
+        if (engine.waitAfterNotice)
+            noticeTimer.stop()
+        else
+            noticeTimer.restart()
     }
 
     // Allowed, but it costs a bonus (§7.3, Severity::Warning). The dialog asks
@@ -460,7 +485,13 @@ Item {
     // The action band follows the phase (Deal 0, Bidding 1, Call 2, Talon 3,
     // Discard 4, Announce 5, Play 6, Scoring 7, HandOver 8).
     function bandComponent() {
-        if (!engine.active || engine.handOver || table.meSittingOut)
+        if (!engine.active || engine.handOver)
+            return null
+        // The finished trick waits for a tap: the button sits in the band,
+        // below the trick, so it never lies over one of its cards.
+        if (engine.visualPhase === 2 && engine.waitAfterTrick)
+            return nextTrickComponent
+        if (table.meSittingOut)
             return null
         var phase = engine.phase
         if (phase === 3)
@@ -788,13 +819,6 @@ Item {
         onClicked: table.engine.continueTrick()
     }
 
-    TableButton {
-        anchors.horizontalCenter: trickArea.horizontalCenter
-        anchors.bottom: trickArea.bottom
-        visible: table.engine.visualPhase === 2 && table.engine.waitAfterTrick
-        text: qsTr("Next trick")
-        onClicked: table.engine.continueTrick()
-    }
 
     Text {
         id: statusLabel
@@ -849,11 +873,25 @@ Item {
     }
 
     Component {
+        id: nextTrickComponent
+        Item {
+            implicitHeight: nextTrickButton.height
+            TableButton {
+                id: nextTrickButton
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Next trick")
+                onClicked: table.engine.continueTrick()
+            }
+        }
+    }
+
+    Component {
         id: bidComponent
         BidBar {
             engine: table.engine
             options: table.engine.options
             headline: table.saidBySeat[table.engine.actor >= 0 ? table.engine.actor : 0]
+            maxHeight: table.bandRoom
             panelColor: table.panelColor
             onExplain: table.explainOption(a1)
         }
@@ -894,7 +932,7 @@ Item {
             kontraTargets: table.engine.kontraTargets
             options: table.engine.options
             announcements: table.me.announcements
-            maxHeight: table.height * 0.34
+            maxHeight: table.bandRoom
             panelColor: table.panelColor
             onExplain: table.explainOption(a1)
         }
@@ -945,7 +983,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        visible: table.learnLevel > 0
+        visible: table.learnLevel > 0 || tricksButton.visible
         height: visible ? learnRow.height + Style.paddingSmall : 0
 
         Row {
@@ -953,24 +991,48 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             spacing: Style.paddingSmall
+            // The visible buttons share the width, so a fourth or fifth one
+            // never runs off the edge of the screen.
+            property int shown: (table.learnLevel > 0 ? 3 : 0) + (tricksButton.visible ? 1 : 0)
+                                + (reviewButton.visible ? 1 : 0)
+            property real buttonWidth: (learnBar.width - 2 * Style.paddingSmall
+                                        - (Math.max(1, shown) - 1) * spacing) / Math.max(1, shown)
 
             TableButton {
+                width: learnRow.buttonWidth
+                visible: table.learnLevel > 0
                 text: qsTr("Hint")
                 onClicked: hintBubble.ask()
             }
 
             TableButton {
+                width: learnRow.buttonWidth
+                visible: table.learnLevel > 0
                 text: qsTr("Why?")
                 onClicked: table.showWhy()
             }
 
             TableButton {
+                width: learnRow.buttonWidth
+                visible: table.learnLevel > 0
                 text: qsTr("Standing")
                 onClicked: standingPanel.open()
             }
 
+            // What the others played: every finished trick of the hand.
             TableButton {
-                visible: table.engine.handOver
+                width: learnRow.buttonWidth
+                id: tricksButton
+                visible: table.engine.active && !table.lessonMode
+                         && (table.engine.phase >= 6 || table.engine.handOver)
+                text: qsTr("Tricks")
+                onClicked: trickHistory.open()
+            }
+
+            TableButton {
+                width: learnRow.buttonWidth
+                id: reviewButton
+                visible: table.learnLevel > 0 && table.engine.handOver
                 text: qsTr("Review")
                 onClicked: debriefPanel.open()
             }
@@ -1000,6 +1062,17 @@ Item {
         panelColor: table.panelColor
     }
 
+    // Every finished trick of the hand, over the score sheet as well.
+    TrickHistory {
+        id: trickHistory
+        anchors.fill: parent
+        engine: table.engine
+        seats: table.seatList
+        deck: table.engine.deck
+        cardRatio: table.cardRatio
+        panelColor: table.panelColor
+    }
+
     // The review after the hand, over the score sheet (§7.5).
     DebriefPanel {
         id: debriefPanel
@@ -1020,6 +1093,7 @@ Item {
         seats: table.seatList
         panelColor: table.panelColor
         onBeforeContinue: table.clearFlights()
+        onShowTricks: trickHistory.open()
     }
 
     // Talon or open discards, held for a moment and then acknowledged.
@@ -1156,7 +1230,7 @@ Item {
                     whyDialog.show(table.lastReason)
                 } else if (noticeBox.detail !== "" && !noticeBox.expanded) {
                     noticeBox.expanded = true
-                    noticeTimer.restart()
+                    table.restartNoticeTimer()
                 } else {
                     noticeBox.visible = false
                 }

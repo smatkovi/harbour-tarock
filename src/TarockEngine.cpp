@@ -87,6 +87,7 @@ const char* const kAnimationsKey = "settings/animations";
 const char* const kAnimationSpeedKey = "settings/animation-speed";
 const char* const kWaitAfterTrickKey = "settings/wait-after-trick";
 const char* const kWaitAfterRevealKey = "settings/wait-after-reveal";
+const char* const kWaitAfterNoticeKey = "settings/wait-after-notice";
 
 struct ActionName {
     ActionType type;
@@ -267,6 +268,7 @@ void TarockEngine::loadSettings()
                                                  m_animationSpeed).toInt(), 300);
     m_waitAfterTrick = settings.value(QLatin1String(kWaitAfterTrickKey), m_waitAfterTrick).toBool();
     m_waitAfterReveal = settings.value(QLatin1String(kWaitAfterRevealKey), m_waitAfterReveal).toBool();
+    m_waitAfterNotice = settings.value(QLatin1String(kWaitAfterNoticeKey), m_waitAfterNotice).toBool();
     m_hasSaved = settings.contains(QLatin1String(kStateKey));
 }
 
@@ -281,6 +283,7 @@ void TarockEngine::saveSettings()
     settings.setValue(QLatin1String(kAnimationSpeedKey), m_animationSpeed);
     settings.setValue(QLatin1String(kWaitAfterTrickKey), m_waitAfterTrick);
     settings.setValue(QLatin1String(kWaitAfterRevealKey), m_waitAfterReveal);
+    settings.setValue(QLatin1String(kWaitAfterNoticeKey), m_waitAfterNotice);
     settings.sync();
 }
 
@@ -529,10 +532,22 @@ void TarockEngine::onTableRequest(int seat, const QString& type, int a, int b)
 void TarockEngine::onTableView(const QString& state, const QVariantList& schrift,
                                const QVariantList& geld)
 {
+    // The table is still showing the last trick or the talon: keep the view
+    // until the player has seen it (finishIdle() applies it).
+    if (m_visualPhase != Idle) {
+        m_hasPendingView = true;
+        m_pendingView = state;
+        m_pendingSchrift = schrift;
+        m_pendingGeld = geld;
+        return;
+    }
     const QByteArray raw = state.toLatin1();
     tarock::TarockCore view;
     if (!view.restore(std::string(raw.constData(), std::size_t(raw.size()))))
         return;
+    const tarock::TarockCore before = m_core;
+    const bool compare = m_guestHasView;
+    m_guestHasView = true;
     m_core = view;
     m_awaitingView = false;
     m_matchSchrift.clear();
@@ -542,10 +557,60 @@ void TarockEngine::onTableView(const QString& state, const QVariantList& schrift
     for (int i = 0; i < geld.size(); ++i)
         m_matchGeld.append(geld.at(i).toInt());
     m_active = true;
-    // Der Gast bekommt ganze Zustände, keine einzelnen Aktionen: es gibt
-    // nichts zu animieren, der Tisch steht einfach neu.
+    // The guest gets whole states, not single actions. Single cards simply
+    // appear, but a trick that was completed with this view would vanish at
+    // once, and the talon would never be shown: both are held here the way
+    // the host holds them (docs/design.md §7.4).
     m_flyingTrick.clear();
     m_flyingWinner = -1;
+
+    int finished = -1;
+    if (compare) {
+        for (int k = view.profile().tricks(); k >= 1; --k) {
+            if (view.trickWinner(k) >= 0) {
+                if (before.trickWinner(k) < 0)
+                    finished = k;
+                break;
+            }
+        }
+    }
+    if (finished >= 1) {
+        const tarock::CardList& cards = view.trickCards(finished);
+        int owner = finished > 1 ? view.trickWinner(finished - 1)
+                                 : (before.trickNumber() == finished ? before.trickLeader() : -1);
+        if (owner < 0)
+            owner = view.trickLeader(finished);
+        for (Card card : cards) {
+            QVariantMap entry = cardMap(card);
+            entry.insert(QStringLiteral("seat"), owner);
+            m_flyingTrick.append(entry);
+            owner = view.nextSeat(owner);
+        }
+        if (!m_flyingTrick.isEmpty()) {
+            m_flyingWinner = view.trickWinner(finished);
+            setVisualPhase(TrickPause);
+            emit stateChanged();
+            if (!m_waitAfterTrick)
+                m_trickPauseTimer.start(trickPauseMs());
+            return;
+        }
+    }
+
+    QString reveal;
+    if (compare && before.phase() != Phase::Talon && view.phase() == Phase::Talon && view.talonOpen())
+        reveal = QStringLiteral("talon");
+    else if (compare && before.phase() == Phase::Discard && view.phase() != Phase::Discard
+             && !openDiscards().isEmpty())
+        reveal = QStringLiteral("skart");
+    if (!reveal.isEmpty()) {
+        setVisualPhase(Reveal);
+        emit stateChanged();
+        emit revealRequested(reveal);
+        if (!m_waitAfterReveal)
+            m_watchdog.start(kRevealWatchdogMs);
+        return;
+    }
+
     setVisualPhase(Idle);
     emit stateChanged();
 }
@@ -561,6 +626,11 @@ void TarockEngine::onTableMatchStarted(const QString& profileKeyName, int player
     // Bis der erste Sichtzustand da ist, liegt im Kern noch das alte Blatt;
     // kein Wunsch geht vorher hinaus.
     m_awaitingView = true;
+    m_guestHasView = false;
+    m_hasPendingView = false;
+    m_flyingTrick.clear();
+    m_flyingWinner = -1;
+    setVisualPhase(Idle);
     m_active = true;
     emit resetVisuals();
     emit matchStarted();
@@ -853,6 +923,15 @@ void TarockEngine::finishIdle()
         for (int i = 0; i < waiting.size(); ++i)
             onTableRequest(waiting[i].seat, waiting[i].type, waiting[i].a, waiting[i].b);
     }
+    // Guest: the view that came while the last trick or the talon was shown.
+    if (m_hasPendingView) {
+        m_hasPendingView = false;
+        const QString state = m_pendingView;
+        m_pendingView.clear();
+        onTableView(state, m_pendingSchrift, m_pendingGeld);
+        if (m_visualPhase != Idle)
+            return;
+    }
     emit stateChanged();
     if (m_learn)
         m_learn->refresh();
@@ -886,6 +965,15 @@ void TarockEngine::setWaitAfterReveal(bool value)
     if (value == m_waitAfterReveal)
         return;
     m_waitAfterReveal = value;
+    saveSettings();
+    emit settingsChanged();
+}
+
+void TarockEngine::setWaitAfterNotice(bool value)
+{
+    if (value == m_waitAfterNotice)
+        return;
+    m_waitAfterNotice = value;
     saveSettings();
     emit settingsChanged();
 }
@@ -1040,6 +1128,11 @@ QString TarockEngine::status() const
         return tr("Match over");
     if (m_core.handOver())
         return tr("Hand over");
+    // The finished trick lies on the table: say who takes it. Kept to one
+    // line; the "Next trick" button below says the rest.
+    if (m_visualPhase == TrickPause && m_flyingWinner >= 0)
+        return m_flyingWinner == 0 ? tr("You take the trick")
+                                   : tr("%1 takes the trick").arg(seatName(m_flyingWinner));
     if (m_visualPhase != Idle)
         return tr("Cards are moving…");
     const int actor = m_core.actor();
@@ -1179,6 +1272,11 @@ QVariantList TarockEngine::strawmen() const
                 // Nur die eigenen Deckblätter lassen sich anklicken.
                 const bool legal = seat == 0 && idle && tarock::contains(playable, top);
                 QVariantMap card = cardMap(top, legal);
+                // Faded only while the player is the one to play (see hand()).
+                card.insert(QStringLiteral("dim"),
+                            seat == 0 && idle && m_core.actor() == 0
+                            && m_core.phase() == Phase::Play && !legal
+                            && (m_learn == nullptr || m_learn->dimIllegal()));
                 const Reason reason = m_core.cardReason(0, top);
                 if (seat == 0)
                     card.insert(QStringLiteral("dimReason"),
@@ -1216,6 +1314,12 @@ QVariantList TarockEngine::hand() const
     const CardSet playable = m_core.playableCards(0);
     const CardSet& tray = m_core.discardTray(0);
     const bool trayFull = static_cast<int>(tray.count()) >= discardTarget();
+    // Only while the player has to pick a card is a card that cannot go drawn
+    // faded. While bidding, while the others play or while a trick lies on
+    // the table, the hand stays fully readable.
+    const bool choosing = idle && m_core.actor() == 0
+        && (discarding || m_core.phase() == Phase::Play);
+    const bool dimming = choosing && (m_learn == nullptr || m_learn->dimIllegal());
     // Die offen liegenden Deckblätter gehören regeltechnisch zum Blatt, aber
     // sie liegen auf dem Tisch: gezeigt werden sie beim Strohmann, nicht im
     // Fächer (strohmandeln.md §4.4).
@@ -1233,6 +1337,7 @@ QVariantList TarockEngine::hand() const
             legal = tarock::contains(playable, card);
         }
         QVariantMap entry = cardMap(card, legal && idle);
+        entry.insert(QStringLiteral("dim"), dimming && !legal);
         entry.insert(QStringLiteral("warn"), severityOf(reason) == Severity::Warning);
         entry.insert(QStringLiteral("dimReason"), QString::fromLatin1(tarock::reasonKey(reason.code)));
         result.append(entry);
@@ -1261,6 +1366,39 @@ QVariantList TarockEngine::trick() const
 QVariantList TarockEngine::lastTrick() const
 {
     return m_flyingTrick;
+}
+
+QVariantList TarockEngine::playedTricks() const
+{
+    QVariantList result;
+    if (!m_active)
+        return result;
+    const int tricks = m_core.profile().tricks();
+    for (int number = 1; number <= tricks; ++number) {
+        const int winner = m_core.trickWinner(number);
+        if (winner < 0)
+            break;
+        // The leader of a finished trick is the winner of the one before;
+        // trickLeader() of the current number would already be the next one.
+        int seat = number > 1 ? m_core.trickWinner(number - 1) : m_core.trickLeader(1);
+        if (seat < 0)
+            seat = winner;
+        const int leader = seat;
+        QVariantList cards;
+        for (Card card : m_core.trickCards(number)) {
+            QVariantMap entry = cardMap(card);
+            entry.insert(QStringLiteral("seat"), seat);
+            cards.append(entry);
+            seat = m_core.nextSeat(seat);
+        }
+        QVariantMap trick;
+        trick.insert(QStringLiteral("number"), number);
+        trick.insert(QStringLiteral("leader"), leader);
+        trick.insert(QStringLiteral("winner"), winner);
+        trick.insert(QStringLiteral("cards"), cards);
+        result.append(trick);
+    }
+    return result;
 }
 
 QVariantList TarockEngine::talonHalves() const

@@ -132,6 +132,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Show hints automatically")
         enabled: page.learn !== null
@@ -143,6 +153,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Warn before a bonus is lost")
         enabled: page.learn !== null
@@ -154,6 +174,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Dim illegal cards instead of hiding them")
         enabled: page.learn !== null
@@ -165,6 +195,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Counting help after every trick")
         enabled: page.learn !== null
@@ -176,6 +216,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Always play positive games out to the twelfth trick")
         enabled: page.learn !== null
@@ -238,6 +288,16 @@ SubPage {
     SectionLabel { text: qsTr("Animation") }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Enable animations")
         checked: page.engine.animationsEnabled
@@ -250,6 +310,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Trick waits for a tap")
         checked: page.engine.waitAfterTrick
@@ -262,6 +332,16 @@ SubPage {
     }
 
     Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
         x: Theme.horizontalPageMargin
         text: qsTr("Talon waits for a tap")
         checked: page.engine.waitAfterReveal
@@ -269,6 +349,28 @@ SubPage {
     }
     TextBlock {
         text: qsTr("The talon and laid-open cards stay until you tap them")
+        color: Theme.secondaryColor
+        font.pixelSize: Theme.fontSizeExtraSmall
+    }
+
+    Switch {
+        // Long labels wrap instead of running off the screen.
+        width: parent.width - 2 * Theme.horizontalPageMargin
+        contentItem: Text {
+            leftPadding: parent.indicator.width + parent.spacing
+            text: parent.text
+            font: parent.font
+            color: parent.enabled ? Theme.primaryColor : Theme.secondaryColor
+            wrapMode: Text.WordWrap
+            verticalAlignment: Text.AlignVCenter
+        }
+        x: Theme.horizontalPageMargin
+        text: qsTr("Messages wait for a tap")
+        checked: page.engine.waitAfterNotice
+        onToggled: page.engine.waitAfterNotice = checked
+    }
+    TextBlock {
+        text: qsTr("Notes on the table stay until you tap them")
         color: Theme.secondaryColor
         font.pixelSize: Theme.fontSizeExtraSmall
     }
@@ -306,6 +408,7 @@ SubPage {
             page.engine.animationSpeed = 100
             page.engine.waitAfterTrick = true
             page.engine.waitAfterReveal = true
+            page.engine.waitAfterNotice = true
         }
     }
 }

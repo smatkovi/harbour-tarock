@@ -5,4 +5,7 @@ import QtQuick.Controls
 // the counterpart of sailfish/TableButton.qml.
 Button {
     font.pixelSize: Theme.fontSizeSmall
+    // Little side padding: four of them share the bar below the hand.
+    leftPadding: Theme.paddingSmall
+    rightPadding: Theme.paddingSmall
 }

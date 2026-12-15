@@ -42,7 +42,7 @@ Item {
     // function(name) -> Item, set by the table.
     property var resolve: null
 
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     property color dimColor: "#c0000000"
     property real maxHeight: Style.itemSizeLarge * 3
 

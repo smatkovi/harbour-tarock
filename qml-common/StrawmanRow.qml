@@ -43,7 +43,7 @@ Item {
     property string deck: "modern"
     property real cardRatio: 1.78
     property real maxCardHeight: Style.itemSizeMedium
-    property color panelColor: "#f0202020"
+    property color panelColor: "#ff202020"
     // function(reason) -- die Tafel zeigt den Grund, warum es gerade nicht geht.
     property var explain: null
 
@@ -66,7 +66,8 @@ Item {
         var card = packet.card
         if (card.legal === false) {
             if (explain)
-                explain(card.dimReason)
+                explain(engine.learn && engine.learn.whyCard
+                        ? engine.learn.whyCard(card.id) : card.dimReason)
             return
         }
         engine.act("play", card.id)
@@ -126,7 +127,7 @@ Item {
                     deck: row.deck
                     faceUp: true
                     opacity: row.own && modelData.hasCard === true
-                             && modelData.card.legal === false ? 0.35 : 1.0
+                             && modelData.card.dim === true ? 0.35 : 1.0
                 }
 
                 // Wie viele Karten noch verdeckt darunter liegen.
