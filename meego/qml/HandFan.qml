@@ -45,6 +45,17 @@ Item {
     property string deck: "modern"
     property real cardRatio: 1.78
     property real maxCardHeight: Style.itemSizeLarge
+    // The enlarged card shown above the fan while a finger rests on it.
+    property real previewMaxHeight: Style.itemSizeLarge * 4
+
+    // Touch: a short tap plays the card as before. A finger that stays or
+    // slides along the fan shows the card under it large above the hand and
+    // moves on with the finger; letting go after that plays nothing, so the
+    // whole hand can be looked through. The table reads `touching` to keep
+    // the page from swiping back meanwhile.
+    property int touchIndex: -1
+    property bool previewing: false
+    property bool touching: touchIndex >= 0
     // function(reason) — set by the table, shows the "why not?" text.
     signal explain(variant a1)
     property int count: cards ? cards.length : 0
@@ -106,6 +117,20 @@ Item {
         return card.dimReason
     }
 
+    // The card whose visible strip lies under x: the later card covers the
+    // earlier one, so the search runs from the top of the fan down.
+    function indexAt(x) {
+        if (count <= 0 || offsets.length < count)
+            return -1
+        if (x < offsets[0])
+            return 0
+        for (var i = count - 1; i >= 0; --i) {
+            if (x >= offsets[i])
+                return x < offsets[i] + cardWidth ? i : count - 1
+        }
+        return -1
+    }
+
     function tap(card) {
         if (!interactive || engine === null)
             return
@@ -134,8 +159,8 @@ Item {
             width: fan.cardWidth
             height: fan.cardHeight
             x: index < fan.offsets.length ? fan.offsets[index] : 0
-            y: fan.height - height - (cardMouse.pressed || chosen ? Style.paddingLarge : 0)
-            z: cardMouse.pressed ? 100 : index
+            y: fan.height - height - (index === fan.touchIndex || chosen ? Style.paddingLarge : 0)
+            z: index === fan.touchIndex ? 100 : index
             opacity: modelData.dim === true ? 0.35 : 1.0
 
             Behavior on y {
@@ -181,11 +206,83 @@ Item {
                 }
             }
 
-            MouseArea {
-                id: cardMouse
-                anchors.fill: parent
-                onClicked: fan.tap(modelData)
-            }
+        }
+    }
+
+    MouseArea {
+        id: touchArea
+        anchors.fill: parent
+        // Above the cards: each Card carries its own MouseArea, which would
+        // take the press otherwise.
+        z: 300
+        // Neither the page stack (swipe back) nor the pull-down flickable
+        // may take the finger away from the hand.
+        preventStealing: true
+        property real startX: 0
+        property real startY: 0
+
+        onPressed: {
+            startX = mouse.x
+            startY = mouse.y
+            fan.previewing = false
+            fan.touchIndex = fan.indexAt(mouse.x)
+        }
+        onPositionChanged: {
+            if (fan.touchIndex < 0)
+                return
+            if (!fan.previewing && (Math.abs(mouse.x - startX) > Style.paddingLarge
+                                    || Math.abs(mouse.y - startY) > Style.paddingLarge))
+                fan.previewing = true
+            var i = fan.indexAt(Math.max(0, Math.min(fan.width - 1, mouse.x)))
+            if (i >= 0)
+                fan.touchIndex = i
+        }
+        onPressAndHold: {
+            if (fan.touchIndex >= 0)
+                fan.previewing = true
+        }
+        onReleased: {
+            var i = fan.touchIndex
+            var looked = fan.previewing
+            fan.touchIndex = -1
+            fan.previewing = false
+            if (!looked && i >= 0 && i < fan.count)
+                fan.tap(fan.cards[i])
+        }
+        onCanceled: {
+            fan.touchIndex = -1
+            fan.previewing = false
+        }
+    }
+
+    // The card under the finger, large, above the hand. Full strength even
+    // for a card that cannot be played now.
+    Item {
+        id: preview
+        visible: fan.previewing && fan.touchIndex >= 0 && fan.touchIndex < fan.count
+        z: 200
+        height: Math.min(fan.previewMaxHeight, fan.width * 0.55 * fan.cardRatio)
+        width: height / fan.cardRatio
+        y: -height - Style.paddingLarge * 2
+        x: {
+            if (!visible || fan.touchIndex >= fan.offsets.length)
+                return 0
+            var centre = fan.offsets[fan.touchIndex] + fan.cardWidth / 2
+            return Math.max(0, Math.min(fan.width - width, centre - width / 2))
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -Style.paddingSmall / 2
+            radius: Style.paddingSmall
+            color: "#cc000000"
+        }
+
+        Card {
+            anchors.fill: parent
+            cardId: preview.visible ? fan.cards[fan.touchIndex].id : -1
+            deck: fan.deck
+            faceUp: true
         }
     }
 }

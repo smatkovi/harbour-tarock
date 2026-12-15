@@ -70,6 +70,9 @@ Item {
     property variant strawmen: engine.strawmen
     property variant strawmenTaken: engine.strawmenTaken
     property bool hasStrawmen: strawmen && strawmen.length > 0
+    // A finger rests on the hand: the page must not swipe back or pull
+    // its menu down while the cards are looked through.
+    property bool cardTouch: handFan.touching
     // The lowest edge of what sits at the top of the table: the opponents,
     // or their strawmen.
     property real opponentsBottom: hasStrawmen
@@ -973,6 +976,7 @@ Item {
         deck: table.engine.deck
         cardRatio: table.cardRatio
         maxCardHeight: table.height * 0.24
+        previewMaxHeight: table.height * 0.45
         onExplain: table.showReason(a1)
     }
 

@@ -1,3 +1,13 @@
+harbour-tarock (0.8.1) unstable; urgency=low
+
+  * Karten anschauen: Finger auf die Hand legen und darüberziehen – die
+    Karte unter dem Finger erscheint groß über der Hand und wechselt mit.
+    Loslassen nach dem Ziehen spielt nichts; kurzes Antippen spielt wie
+    bisher. Solange der Finger auf der Hand liegt, wischt Sailfish die
+    Seite nicht zurück und zieht das Menü nicht herunter.
+
+ -- Sebastian Matkovich <sebastian.matkovich@gmail.com>  Tue, 15 Dec 2026 13:45:00 +0100
+
 harbour-tarock (0.8.0) unstable; urgency=low
 
   * Die gescannten Karten stehen für sich: die gezeichneten Eckzeichen

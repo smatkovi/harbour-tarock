@@ -28,6 +28,8 @@ Page {
     id: page
     objectName: "tablePage"
     allowedOrientations: Orientation.Portrait
+    // Looking through the hand with a sliding finger is not a swipe back.
+    backNavigation: !tableView.cardTouch
 
     property var engine: tarockEngine
     // Set by the tutorial page (docs/design.md §7.9): the table comes up and
@@ -37,6 +39,7 @@ Page {
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: height
+        interactive: !tableView.cardTouch
 
         PullDownMenu {
             MenuItem {
